@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Video Viewer - Redesigned</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .tournament-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .tournament-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            color: #94a3b8;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1rem;
+            background: rgba(71, 85, 105, 0.3);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: rgba(96, 165, 250, 0.2);
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            border-color: transparent;
+            color: #0f172a;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+
+        /* LEFT SIDEBAR */
+        .sidebar {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: fit-content;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .team-player-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .team-btn {
+            padding: 0.75rem 1rem;
+            background: rgba(71, 85, 105, 0.3);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 6px;
+            color: #cbd5e1;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .team-btn:hover {
+            background: rgba(96, 165, 250, 0.2);
+            border-color: #60a5fa;
+            transform: translateX(4px);
+        }
+
+        .team-btn.active {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.3), rgba(52, 211, 153, 0.3));
+            border-color: #60a5fa;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .team-btn.active::before {
+            content: '▶';
+            position: absolute;
+            left: 8px;
+            color: #60a5fa;
+            font-size: 0.8rem;
+        }
+
+        .team-name {
+            display: block;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .team-code {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+
+        .player-item {
+            padding: 0.5rem 1rem;
+            background: rgba(96, 165, 250, 0.05);
+            border: 1px solid rgba(96, 165, 250, 0.1);
+            border-radius: 6px;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            margin-left: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .player-item:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+        }
+
+        .player-item.active {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.3), rgba(52, 211, 153, 0.3));
+            border-color: #60a5fa;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        /* RIGHT CONTENT */
+        .content-section {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .no-selection {
+            text-align: center;
+            color: #94a3b8;
+            padding: 4rem 2rem;
+        }
+
+        /* Player Header */
+        .player-header {
+            background: rgba(71, 85, 105, 0.3);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+        }
+
+        .player-name-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .player-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 0.75rem;
+            border-radius: 6px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+
+        /* Video Role Buttons */
+        .role-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-btn {
+            padding: 1rem;
+            background: rgba(71, 85, 105, 0.3);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .role-btn:hover {
+            background: rgba(96, 165, 250, 0.2);
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            border-color: transparent;
+            color: #0f172a;
+            box-shadow: 0 8px 20px rgba(96, 165, 250, 0.3);
+        }
+
+        .role-btn.batting { border-color: rgba(34, 197, 94, 0.3); }
+        .role-btn.batting.active { background: linear-gradient(135deg, #34d399, #10b981); }
+
+        .role-btn.bowling { border-color: rgba(168, 85, 247, 0.3); }
+        .role-btn.bowling.active { background: linear-gradient(135deg, #a855f7, #9333ea); }
+
+        /* Videos Grid */
+        .videos-container {
+            margin-bottom: 2rem;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .video-card {
+            background: rgba(71, 85, 105, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .video-thumb {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(52, 211, 153, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .video-info {
+            padding: 1rem;
+        }
+
+        .video-title {
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .video-meta {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 0.5rem;
+            background: rgba(96, 165, 250, 0.2);
+            border: 1px solid #60a5fa;
+            color: #60a5fa;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-small:hover {
+            background: rgba(96, 165, 250, 0.3);
+        }
+
+        /* Ball by Ball Section */
+        .ball-by-ball-section {
+            background: rgba(71, 85, 105, 0.3);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .bbb-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 1rem;
+        }
+
+        .ball-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .ball-item {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border-left: 3px solid rgba(96, 165, 250, 0.3);
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ball-number {
+            font-weight: 600;
+            color: #60a5fa;
+            min-width: 60px;
+        }
+
+        .ball-description {
+            flex: 1;
+            margin: 0 1rem;
+        }
+
+        .ball-result {
+            background: rgba(96, 165, 250, 0.2);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            color: #93c5fd;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        /* Download Section */
+        .download-section {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .download-label {
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .btn-download {
+            padding: 0.6rem 1.2rem;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            color: #0f172a;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(96, 165, 250, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 90%;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(71, 85, 105, 0.5);
+            border: none;
+            color: #e2e8f0;
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(96, 165, 250, 0.2);
+        }
+
+        .video-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .video-player video {
+            width: 100%;
+            height: 100%;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(148, 163, 184, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(96, 165, 250, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(96, 165, 250, 0.6);
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                max-height: none;
+            }
+
+            .videos-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .tournament-name {
+                font-size: 1.8rem;
+            }
+
+            .role-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .player-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="tournament-name" id="tournamentName">Tournament Video Library</div>
+            <div class="tournament-info" id="tournamentInfo"></div>
+        </div>
+
+        <!-- FILTER SECTION -->
+        <div class="filter-section">
+            <div class="filter-title">🔍 Filter by Role</div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterByRole('all')">📹 All Videos</button>
+                <button class="filter-btn" onclick="filterByRole('batting')">🏏 Batting</button>
+                <button class="filter-btn" onclick="filterByRole('bowling')">⚾ Bowling</button>
+            </div>
+        </div>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            <!-- LEFT SIDEBAR: TEAMS & PLAYERS -->
+            <div class="sidebar">
+                <h3>🏟️ Teams & Players</h3>
+                <div class="team-player-list" id="teamPlayerList"></div>
+            </div>
+
+            <!-- RIGHT CONTENT -->
+            <div class="content-section">
+                <div id="noSelection" class="no-selection">
+                    <p style="font-size: 1.2rem; margin-bottom: 1rem;">👈 Select a player from the list</p>
+                    <p>View their boundaries, dismissals, wickets, and more</p>
+                </div>
+
+                <div id="playerContent" style="display: none;">
+                    <!-- Player Header -->
+                    <div class="player-header" id="playerHeader"></div>
+
+                    <!-- Role Selection -->
+                    <div class="role-buttons" id="roleButtons"></div>
+
+                    <!-- Download Section -->
+                    <div class="download-section">
+                        <span class="download-label">📥 Download Videos:</span>
+                        <button class="btn-download" onclick="downloadAll()">Download All Videos</button>
+                        <button class="btn-download" onclick="downloadSelected()">Download Selected</button>
+                    </div>
+
+                    <!-- Videos Grid -->
+                    <div class="videos-container">
+                        <div class="videos-grid" id="videosGrid"></div>
+                    </div>
+
+                    <!-- Ball by Ball -->
+                    <div class="ball-by-ball-section">
+                        <div class="bbb-title">📊 Ball by Ball Commentary</div>
+                        <div class="ball-list" id="ballList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <div class="video-player" id="videoPlayer"></div>
+            <h3 id="modalTitle" style="color: #e2e8f0;"></h3>
+            <p id="modalInfo" style="color: #94a3b8; margin-top: 1rem;"></p>
+        </div>
+    </div>
+
+    <script>
+        let currentTeam = null;
+        let currentPlayer = null;
+        let currentRole = 'all';
+
+        const db = {
+            tournaments: JSON.parse(localStorage.getItem('tournaments')) || [],
+            teams: JSON.parse(localStorage.getItem('teams')) || {},
+            players: JSON.parse(localStorage.getItem('players')) || {},
+            videos: JSON.parse(localStorage.getItem('videos')) || {}
+        };
+
+        let currentTournament = null;
+
+        // Initialize
+        function init() {
+            if (db.tournaments.length === 0) {
+                document.querySelector('.header').innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 2rem;">No tournament found. Create one in admin panel first.</p>';
+                return;
+            }
+
+            currentTournament = db.tournaments[0];
+            updateHeader();
+            loadTeamsAndPlayers();
+        }
+
+        function updateHeader() {
+            document.getElementById('tournamentName').textContent = currentTournament.name;
+            const info = document.getElementById('tournamentInfo');
+            const teams = (db.teams[currentTournament.id] || []).length;
+            const players = (db.players[currentTournament.id] || []).length;
+            const videos = (db.videos[currentTournament.id] || []).length;
+
+            info.innerHTML = `
+                <span>📊 ${currentTournament.matches} Matches</span>
+                <span>🏟️ ${teams} Teams</span>
+                <span>🏏 ${players} Players</span>
+                <span>🎬 ${videos} Videos</span>
+            `;
+        }
+
+        function loadTeamsAndPlayers() {
+            const container = document.getElementById('teamPlayerList');
+            const teams = db.teams[currentTournament.id] || [];
+            const players = db.players[currentTournament.id] || [];
+
+            container.innerHTML = '';
+
+            teams.forEach(team => {
+                const teamBtn = document.createElement('button');
+                teamBtn.className = 'team-btn';
+                teamBtn.innerHTML = `
+                    <span class="team-name">${team.name}</span>
+                    <span class="team-code">${team.code}</span>
+                `;
+                teamBtn.onclick = () => selectTeam(team);
+                container.appendChild(teamBtn);
+
+                // Add players for this team
+                const teamPlayers = players.filter(p => p.teamName === team.name);
+                teamPlayers.forEach(player => {
+                    const playerItem = document.createElement('div');
+                    playerItem.className = 'player-item';
+                    playerItem.textContent = `#${player.jersey} ${player.name}`;
+                    playerItem.onclick = () => selectPlayer(player, team);
+                    container.appendChild(playerItem);
+                });
+            });
+        }
+
+        function selectTeam(team) {
+            currentTeam = team;
+            document.querySelectorAll('.team-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function selectPlayer(player, team) {
+            currentPlayer = player;
+            currentTeam = team;
+            currentRole = 'all';
+
+            document.getElementById('noSelection').style.display = 'none';
+            document.getElementById('playerContent').style.display = 'block';
+
+            displayPlayerHeader(player, team);
+            displayRoleButtons(player);
+            displayVideos(player);
+            displayBallByBall(player);
+        }
+
+        function displayPlayerHeader(player, team) {
+            const header = document.getElementById('playerHeader');
+            const playerVideos = (db.videos[currentTournament.id] || []).filter(v => v.name.toLowerCase().includes(player.name.toLowerCase()));
+
+            const boundaries = playerVideos.filter(v => v.name.includes('boundary')).length;
+            const dismissals = playerVideos.filter(v => v.name.includes('dismissal')).length;
+            const wickets = playerVideos.filter(v => v.name.includes('wicket')).length;
+
+            header.innerHTML = `
+                <div class="player-name-header">#${player.jersey} ${player.name}</div>
+                <div style="color: #94a3b8; margin-bottom: 1rem;">
+                    <span>${player.role}</span> • <span>${team.name} (${team.code})</span>
+                </div>
+                <div class="player-stats">
+                    ${boundaries > 0 ? `<div class="stat-box"><div class="stat-number">${boundaries}</div><div class="stat-label">Boundaries</div></div>` : ''}
+                    ${dismissals > 0 ? `<div class="stat-box"><div class="stat-number">${dismissals}</div><div class="stat-label">Dismissals</div></div>` : ''}
+                    ${wickets > 0 ? `<div class="stat-box"><div class="stat-number">${wickets}</div><div class="stat-label">Wickets</div></div>` : ''}
+                </div>
+            `;
+        }
+
+        function displayRoleButtons(player) {
+            const container = document.getElementById('roleButtons');
+            container.innerHTML = '';
+
+            const roles = new Set();
+            const playerVideos = (db.videos[currentTournament.id] || []).filter(v => v.name.toLowerCase().includes(player.name.toLowerCase()));
+
+            if (playerVideos.some(v => v.name.includes('boundary'))) roles.add('boundaries');
+            if (playerVideos.some(v => v.name.includes('dismissal'))) roles.add('dismissals');
+            if (playerVideos.some(v => v.name.includes('wicket'))) roles.add('wickets');
+
+            const allBtn = document.createElement('button');
+            allBtn.className = 'role-btn active';
+            allBtn.textContent = '📹 All Videos';
+            allBtn.onclick = () => filterByType('all');
+            container.appendChild(allBtn);
+
+            roles.forEach(role => {
+                const btn = document.createElement('button');
+                btn.className = 'role-btn';
+                if (role === 'boundaries') btn.innerHTML = '🎯 Boundaries';
+                else if (role === 'dismissals') btn.innerHTML = '❌ Dismissals';
+                else if (role === 'wickets') btn.innerHTML = '⚾ Wickets';
+                btn.onclick = () => filterByType(role);
+                container.appendChild(btn);
+            });
+        }
+
+        function filterByRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            if (currentPlayer) displayVideos(currentPlayer);
+        }
+
+        function filterByType(type) {
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const container = document.getElementById('videosGrid');
+            if (type === 'all') {
+                displayVideos(currentPlayer);
+            } else {
+                const videos = (db.videos[currentTournament.id] || []).filter(v => 
+                    v.name.toLowerCase().includes(currentPlayer.name.toLowerCase()) &&
+                    v.name.toLowerCase().includes(type)
+                );
+                displayVideoGrid(videos);
+            }
+        }
+
+        function displayVideos(player) {
+            let videos = (db.videos[currentTournament.id] || []).filter(v => 
+                v.name.toLowerCase().includes(player.name.toLowerCase())
+            );
+
+            if (currentRole !== 'all') {
+                videos = videos.filter(v => {
+                    if (currentRole === 'batting') return v.name.includes('boundary') || v.name.includes('dismissal');
+                    if (currentRole === 'bowling') return v.name.includes('wicket');
+                });
+            }
+
+            displayVideoGrid(videos);
+        }
+
+        function displayVideoGrid(videos) {
+            const container = document.getElementById('videosGrid');
+            container.innerHTML = '';
+
+            if (videos.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #94a3b8;">No videos found</p>';
+                return;
+            }
+
+            videos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                const type = video.name.includes('boundary') ? '🎯' : video.name.includes('dismissal') ? '❌' : '⚾';
+                card.innerHTML = `
+                    <div class="video-thumb" onclick="playVideo('${video.name}')">${type}</div>
+                    <div class="video-info">
+                        <div class="video-title">${video.name}</div>
+                        <div class="video-meta">${video.size} MB • ${video.uploadedAt}</div>
+                        <div class="video-actions">
+                            <button class="btn-small" onclick="playVideo('${video.name}')">▶ Play</button>
+                            <button class="btn-small" onclick="downloadVideo('${video.name}')">⬇ Download</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function displayBallByBall(player) {
+            const container = document.getElementById('ballList');
+            const videos = (db.videos[currentTournament.id] || []).filter(v => 
+                v.name.toLowerCase().includes(player.name.toLowerCase())
+            );
+
+            container.innerHTML = '';
+
+            videos.forEach((video, index) => {
+                const div = document.createElement('div');
+                div.className = 'ball-item';
+                const type = video.name.includes('boundary') ? 'BOUNDARY' : video.name.includes('dismissal') ? 'DISMISSED' : 'WICKET';
+                div.innerHTML = `
+                    <span class="ball-number">Ball ${index + 1}</span>
+                    <span class="ball-description">${video.name}</span>
+                    <span class="ball-result">${type}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function playVideo(filename) {
+            document.getElementById('videoModal').classList.add('active');
+            document.getElementById('modalTitle').textContent = filename;
+            document.getElementById('modalInfo').textContent = `Playing: ${filename}`;
+            const player = document.getElementById('videoPlayer');
+            player.innerHTML = `<video controls style="width:100%; height:100%;"><source src="videos/${filename}"></video>`;
+        }
+
+        function closeModal() {
+            document.getElementById('videoModal').classList.remove('active');
+        }
+
+        function downloadVideo(filename) {
+            const a = document.createElement('a');
+            a.href = `videos/${filename}`;
+            a.download = filename;
+            a.click();
+        }
+
+        function downloadAll() {
+            if (!currentPlayer) return;
+            const videos = (db.videos[currentTournament.id] || []).filter(v => 
+                v.name.toLowerCase().includes(currentPlayer.name.toLowerCase())
+            );
+            videos.forEach(v => downloadVideo(v.name));
+        }
+
+        function downloadSelected() {
+            alert('Select individual videos to download, or click "Download All Videos"');
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
